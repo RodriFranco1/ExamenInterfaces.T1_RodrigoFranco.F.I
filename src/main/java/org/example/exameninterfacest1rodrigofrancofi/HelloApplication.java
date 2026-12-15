@@ -11,7 +11,6 @@ import java.io.IOException;
 
 public class HelloApplication extends Application {
 
-    /** Nombre que debe verse en todas las ventanas. Pon tus apellidos completos. */
     public static final String ALUMNO = "Rodrigo Franco";
 
     @Override

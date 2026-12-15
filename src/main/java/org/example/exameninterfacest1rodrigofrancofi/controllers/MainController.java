@@ -1,5 +1,6 @@
 package org.example.exameninterfacest1rodrigofrancofi.controllers;
 
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -32,6 +33,7 @@ public class MainController {
     @FXML private Button btnEliminar;
 
     private final ClinicaRepository repo = ClinicaRepository.getInstancia();
+    private FilteredList<Mascota> listaFiltrada;
 
     // ejecuta tras cargar
     @FXML
@@ -42,7 +44,27 @@ public class MainController {
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colEspecie.setCellValueFactory(new PropertyValueFactory<>("especie"));
         colDueno.setCellValueFactory(new PropertyValueFactory<>("nombreDueno"));
-        tablaMascotas.setItems(repo.getMascotas());
+
+        // lista filtrada: muestra los datos sin cambiar la lista original
+        listaFiltrada = new FilteredList<>(repo.getMascotas(), m -> true);
+        tablaMascotas.setItems(listaFiltrada);
+
+        cmbFiltroEspecie.getItems().add("Todas");
+        cmbFiltroEspecie.getItems().addAll(ClinicaRepository.ESPECIES);
+        cmbFiltroEspecie.setValue("Todas");
+
+        // H2: cada cambio vuelve a filtrar
+        txtBuscarNombre.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltro());
+        cmbFiltroEspecie.valueProperty().addListener((obs, anterior, nuevo) -> aplicarFiltro());
+    }
+
+    // H2: filtra por nombre (sin mayúsculas) y por especie
+    private void aplicarFiltro() {
+        String texto = txtBuscarNombre.getText().trim().toLowerCase();
+        String especie = cmbFiltroEspecie.getValue();
+
+        listaFiltrada.setPredicate(m -> m.getNombre().toLowerCase().contains(texto)
+                && ("Todas".equals(especie) || m.getEspecie().equals(especie)));
     }
 
     // H5
@@ -55,7 +77,7 @@ public class MainController {
     private void onVerFicha() {
     }
 
-    // H7
+    // H3
     @FXML
     private void onEliminarMascota() {
     }
