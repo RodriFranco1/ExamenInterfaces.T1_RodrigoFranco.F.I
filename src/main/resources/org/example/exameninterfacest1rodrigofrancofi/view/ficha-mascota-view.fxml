@@ -39,8 +39,9 @@
 
             <Label fx:id="lblTitulo" styleClass="subtitulo-seccion"/>
 
-            <VBox styleClass="tarjeta-resumen">
+            <VBox styleClass="tarjeta-resumen" spacing="8">
                 <Label fx:id="lblDatos"/>
+                <Label fx:id="lblTotales" styleClass="subtitulo-seccion"/>
             </VBox>
 
             <Label text="Historial de visitas" styleClass="subtitulo-seccion"/>
@@ -55,7 +56,6 @@
                 </placeholder>
             </TableView>
 
-            <!-- H7: formulario de visita nueva -->
             <Label text="Registrar visita nueva" styleClass="subtitulo-seccion"/>
             <GridPane hgap="12" vgap="10">
                 <columnConstraints>

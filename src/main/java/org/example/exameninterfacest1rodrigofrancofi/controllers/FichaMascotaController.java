@@ -19,7 +19,7 @@ import org.example.exameninterfacest1rodrigofrancofi.models.Visita;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-// Ventana de ficha de mascota
+// Ventana de ficha de mascota (modal)
 public class FichaMascotaController {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -30,14 +30,15 @@ public class FichaMascotaController {
     @FXML private Label lblAlumno;
     @FXML private Label lblTitulo;
     @FXML private Label lblDatos;
+    @FXML private Label lblTotales;           // H8
     @FXML private TableView<Visita> tablaVisitas;
     @FXML private TableColumn<Visita, String> colFecha;
     @FXML private TableColumn<Visita, String> colMotivo;
     @FXML private TableColumn<Visita, String> colImporte;
-    @FXML private DatePicker dpFechaVisita;   // H7
-    @FXML private TextField txtMotivo;        // H7
-    @FXML private TextField txtImporte;       // H7
-    @FXML private Label lblError;             // H7
+    @FXML private DatePicker dpFechaVisita;
+    @FXML private TextField txtMotivo;
+    @FXML private TextField txtImporte;
+    @FXML private Label lblError;
 
     private Mascota mascota;
 
@@ -60,9 +61,10 @@ public class FichaMascotaController {
         lblTitulo.setText("Ficha de " + mascota.getNombre());
         tablaVisitas.setItems(mascota.getVisitas());
         mostrarDatos();
+        mostrarTotales();
     }
 
-    // H6: datos, última visita y total facturado
+    // H6: datos y última visita
     private void mostrarDatos() {
         String nacimiento = mascota.getFechaNacimiento() == null
                 ? "sin fecha" : mascota.getFechaNacimiento().format(FORMATO);
@@ -73,8 +75,13 @@ public class FichaMascotaController {
                 + "\nFecha de nacimiento: " + nacimiento
                 + "\nDueño: " + mascota.getNombreDueno()
                 + "\nTeléfono: " + mascota.getTelefonoDueno()
-                + "\nÚltima visita: " + ultima
-                + "\nTotal facturado: " + String.format("%.2f €", mascota.getTotalFacturado()));
+                + "\nÚltima visita: " + ultima);
+    }
+
+    // H8: número de visitas y coste total, siempre al día
+    private void mostrarTotales() {
+        lblTotales.setText("Visitas: " + mascota.getVisitas().size()
+                + "   ·   Coste total: " + String.format("%.2f €", mascota.getTotalFacturado()));
     }
 
     // H7: valida el formulario y registra la visita
@@ -88,7 +95,8 @@ public class FichaMascotaController {
 
         repo.registrarVisita(mascota, new Visita(dpFechaVisita.getValue(), txtMotivo.getText().trim(), leerImporte()));
         limpiarFormulario();
-        mostrarDatos(); // la última visita y el total cambian
+        mostrarDatos();
+        mostrarTotales(); // H8: el número de visitas y el coste cambian
     }
 
     @FXML
