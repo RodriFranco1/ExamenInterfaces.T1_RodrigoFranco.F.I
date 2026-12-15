@@ -2,22 +2,29 @@ package org.example.exameninterfacest1rodrigofrancofi.controllers;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.Control;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 import org.example.exameninterfacest1rodrigofrancofi.HelloApplication;
+import org.example.exameninterfacest1rodrigofrancofi.data.ClinicaRepository;
 import org.example.exameninterfacest1rodrigofrancofi.models.Mascota;
 import org.example.exameninterfacest1rodrigofrancofi.models.Visita;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 // Ventana de ficha de mascota
 public class FichaMascotaController {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final ClinicaRepository repo = ClinicaRepository.getInstancia();
 
     @FXML private ImageView imgLogo;
     @FXML private Label lblAlumno;
@@ -27,6 +34,10 @@ public class FichaMascotaController {
     @FXML private TableColumn<Visita, String> colFecha;
     @FXML private TableColumn<Visita, String> colMotivo;
     @FXML private TableColumn<Visita, String> colImporte;
+    @FXML private DatePicker dpFechaVisita;   // H7
+    @FXML private TextField txtMotivo;        // H7
+    @FXML private TextField txtImporte;       // H7
+    @FXML private Label lblError;             // H7
 
     private Mascota mascota;
 
@@ -39,6 +50,8 @@ public class FichaMascotaController {
         colFecha.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().format(FORMATO)));
         colMotivo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getMotivo()));
         colImporte.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.2f €", c.getValue().getImporte())));
+
+        dpFechaVisita.setValue(LocalDate.now()); // H7: la fecha por defecto es hoy
     }
 
     // se llama después de cargar la vista, con la mascota elegida
@@ -64,8 +77,68 @@ public class FichaMascotaController {
                 + "\nTotal facturado: " + String.format("%.2f €", mascota.getTotalFacturado()));
     }
 
+    // H7: valida el formulario y registra la visita
+    @FXML
+    private void onRegistrarVisitaClick() {
+        String errores = validar();
+        if (!errores.isEmpty()) {
+            lblError.setText(errores);
+            return;
+        }
+
+        repo.registrarVisita(mascota, new Visita(dpFechaVisita.getValue(), txtMotivo.getText().trim(), leerImporte()));
+        limpiarFormulario();
+        mostrarDatos(); // la última visita y el total cambian
+    }
+
     @FXML
     private void onCerrarClick() {
         ((Stage) lblTitulo.getScene().getWindow()).close();
+    }
+
+    // H7: revisa los tres campos obligatorios y devuelve los errores
+    private String validar() {
+        boolean fechaMal = dpFechaVisita.getValue() == null;
+        boolean motivoMal = txtMotivo.getText().isBlank();
+        boolean importeMal = leerImporte() < 0;
+
+        marcar(dpFechaVisita, fechaMal);
+        marcar(txtMotivo, motivoMal);
+        marcar(txtImporte, importeMal);
+
+        StringBuilder errores = new StringBuilder();
+        if (fechaMal) errores.append("· Indica la fecha de la visita.\n");
+        if (motivoMal) errores.append("· El motivo es obligatorio.\n");
+        if (importeMal) errores.append("· El importe debe ser un número positivo (ej.: 35,50).\n");
+        return errores.toString();
+    }
+
+    // H7: importe con coma o punto; -1 si no es válido
+    private double leerImporte() {
+        try {
+            double importe = Double.parseDouble(txtImporte.getText().trim().replace(",", "."));
+            return importe >= 0 ? importe : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // H7: deja el formulario listo para otra visita
+    private void limpiarFormulario() {
+        dpFechaVisita.setValue(LocalDate.now());
+        txtMotivo.clear();
+        txtImporte.clear();
+        lblError.setText("");
+        marcar(dpFechaVisita, false);
+        marcar(txtMotivo, false);
+        marcar(txtImporte, false);
+    }
+
+    // pone o quita el borde rojo del campo
+    private void marcar(Control campo, boolean mal) {
+        campo.getStyleClass().remove("campo-error");
+        if (mal) {
+            campo.getStyleClass().add("campo-error");
+        }
     }
 }
