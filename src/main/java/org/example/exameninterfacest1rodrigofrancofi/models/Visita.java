@@ -2,7 +2,7 @@ package org.example.exameninterfacest1rodrigofrancofi.models;
 
 import java.time.LocalDate;
 
-/** Consulta, revisión o tratamiento realizado a una mascota. */
+// Consulta, revisión o tratamiento realizado a una mascota
 public class Visita {
 
     private Integer id;

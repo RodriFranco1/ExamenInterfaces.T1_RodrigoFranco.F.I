@@ -2,6 +2,7 @@ package org.example.exameninterfacest1rodrigofrancofi.controllers;
 
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -62,6 +63,9 @@ public class MainController {
         // H3: el botón Eliminar solo está activo si hay una mascota seleccionada
         btnEliminar.disableProperty().bind(tablaMascotas.getSelectionModel().selectedItemProperty().isNull());
 
+        // H6: lo mismo para Ver ficha
+        btnVerFicha.disableProperty().bind(tablaMascotas.getSelectionModel().selectedItemProperty().isNull());
+
         // H4: resumen al abrir la ventana
         actualizarResumen();
     }
@@ -92,9 +96,20 @@ public class MainController {
         actualizarResumen();
     }
 
-    // H6
+    // H6: abre la ficha de la mascota seleccionada y, al cerrarla, actualiza el resumen
     @FXML
     private void onVerFicha() {
+        Mascota seleccionada = tablaMascotas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+
+        FXMLLoader cargador = HelloApplication.cargarVista("ficha-mascota-view.fxml");
+        FichaMascotaController ficha = cargador.getController();
+        ficha.cargar(seleccionada); // se pasa la mascota después de cargar la vista
+
+        HelloApplication.mostrarModal(cargador, "Ficha de " + seleccionada.getNombre());
+        actualizarResumen(); // la ficha puede haber cambiado datos
     }
 
     // H3: pide confirmación y borra la mascota seleccionada
