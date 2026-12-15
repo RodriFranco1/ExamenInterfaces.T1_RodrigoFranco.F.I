@@ -2,7 +2,9 @@ package org.example.exameninterfacest1rodrigofrancofi.controllers;
 
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -56,6 +58,9 @@ public class MainController {
         // H2: cada cambio vuelve a filtrar
         txtBuscarNombre.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltro());
         cmbFiltroEspecie.valueProperty().addListener((obs, anterior, nuevo) -> aplicarFiltro());
+
+        // H3: el botón Eliminar solo está activo si hay una mascota seleccionada
+        btnEliminar.disableProperty().bind(tablaMascotas.getSelectionModel().selectedItemProperty().isNull());
     }
 
     // H2: filtra por nombre (sin mayúsculas) y por especie
@@ -77,8 +82,22 @@ public class MainController {
     private void onVerFicha() {
     }
 
-    // H3
+    // H3: pide confirmación y borra la mascota seleccionada
     @FXML
     private void onEliminarMascota() {
+        Mascota seleccionada = tablaMascotas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "Se borrarán la mascota y todo su historial de visitas.", ButtonType.OK, ButtonType.CANCEL);
+        confirmacion.setTitle("Baja de mascota");
+        confirmacion.setHeaderText("¿Dar de baja a " + seleccionada.getNombre() + "?");
+
+        // solo se borra si el usuario pulsa OK
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            repo.eliminarMascota(seleccionada);
+        }
     }
 }
