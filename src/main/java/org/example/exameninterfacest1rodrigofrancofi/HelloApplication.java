@@ -1,39 +1,28 @@
 package org.example.exameninterfacest1rodrigofrancofi;
 
 import javafx.application.Application;
-import javafx.geometry.Insets;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.net.URL;
+import java.io.IOException;
 
 public class HelloApplication extends Application {
 
+    /** Nombre que debe verse en todas las ventanas. Pon tus apellidos completos. */
+    public static final String ALUMNO = "Rodrigo Franco";
+
     @Override
-    public void start(Stage stage) {
-        Label titulo = new Label("Clínica Huellas");
-        titulo.getStyleClass().add("subtitulo-seccion");
+    public void start(Stage stage) throws IOException {
+        FXMLLoader cargador = new FXMLLoader(HelloApplication.class.getResource("view/main-view.fxml"));
+        Parent raiz = cargador.load();
 
-        Label info = new Label("Estilo común e icono cargados correctamente.");
+        Scene scene = new Scene(raiz, 1000, 650);
+        scene.getStylesheets().add(HelloApplication.class.getResource("/estilos.css").toExternalForm());
 
-        VBox box = new VBox(12, titulo, info);
-        box.setPadding(new Insets(20));
-
-        Scene scene = new Scene(box, 640, 360);
-
-        URL cssUrl = getClass().getResource("/org/example/exameninterfacest1rodrigofrancofi/estilos.css");
-        if (cssUrl != null) {
-            scene.getStylesheets().add(cssUrl.toExternalForm());
-        }
-
-        URL iconUrl = getClass().getResource("/org/example/exameninterfacest1rodrigofrancofi/logo-huellas.png");
-        if (iconUrl != null) {
-            stage.getIcons().add(new Image(iconUrl.toExternalForm()));
-        }
-
+        stage.getIcons().add(new Image(HelloApplication.class.getResourceAsStream("/logo_app_mascotas_veterinaria.png")));
         stage.setTitle("Clínica Huellas");
         stage.setScene(scene);
         stage.show();
