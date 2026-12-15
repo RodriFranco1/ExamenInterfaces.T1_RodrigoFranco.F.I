@@ -85,9 +85,11 @@ public class MainController {
         lblTotalFacturado.setText(String.format("Total facturado: %.2f €", repo.getTotalFacturadoClinica()));
     }
 
-    // H5
+    // H5: abre el alta y, al cerrarla, actualiza el resumen
     @FXML
     private void onNuevaMascota() {
+        HelloApplication.mostrarModal(HelloApplication.cargarVista("alta-mascota-view.fxml"), "Alta de mascota");
+        actualizarResumen();
     }
 
     // H6
@@ -111,7 +113,7 @@ public class MainController {
         // solo se borra si el usuario pulsa OK
         if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             repo.eliminarMascota(seleccionada);
-            actualizarResumen(); // H4: el resumen cambia tras la baja
+            actualizarResumen(); // H4
         }
     }
 }
