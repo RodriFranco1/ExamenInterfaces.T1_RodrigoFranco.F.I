@@ -15,7 +15,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.cesur.huellas.controllers.MainController">
+            fx:controller="org.example.exameninterfacest1rodrigofrancofi.controllers.MainController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="14" styleClass="cabecera">
