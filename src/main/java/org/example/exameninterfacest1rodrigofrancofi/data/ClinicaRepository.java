@@ -72,4 +72,23 @@ public class ClinicaRepository {
 
         addMascota(new Mascota("Copito", "Conejo", LocalDate.of(2024, 9, 9), "Elena Ortiz", "677889900"));
     }
+    // H4: número de mascotas de una especie
+    public int contarEspecie(String especie) {
+        int total = 0;
+        for (Mascota m : mascotas) {
+            if (m.getEspecie().equals(especie)) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    // H4: suma de todas las visitas de la clínica
+    public double getTotalFacturadoClinica() {
+        double total = 0;
+        for (Mascota m : mascotas) {
+            total += m.getTotalFacturado();
+        }
+        return total;
+    }
 }

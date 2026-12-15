@@ -61,6 +61,9 @@ public class MainController {
 
         // H3: el botón Eliminar solo está activo si hay una mascota seleccionada
         btnEliminar.disableProperty().bind(tablaMascotas.getSelectionModel().selectedItemProperty().isNull());
+
+        // H4: resumen al abrir la ventana
+        actualizarResumen();
     }
 
     // H2: filtra por nombre (sin mayúsculas) y por especie
@@ -70,6 +73,16 @@ public class MainController {
 
         listaFiltrada.setPredicate(m -> m.getNombre().toLowerCase().contains(texto)
                 && ("Todas".equals(especie) || m.getEspecie().equals(especie)));
+    }
+
+    // H4: número de mascotas por especie y total facturado
+    private void actualizarResumen() {
+        StringBuilder especies = new StringBuilder();
+        for (String especie : ClinicaRepository.ESPECIES) {
+            especies.append(especie).append(": ").append(repo.contarEspecie(especie)).append("   ");
+        }
+        lblResumenEspecies.setText(especies.toString().trim());
+        lblTotalFacturado.setText(String.format("Total facturado: %.2f €", repo.getTotalFacturadoClinica()));
     }
 
     // H5
@@ -98,6 +111,7 @@ public class MainController {
         // solo se borra si el usuario pulsa OK
         if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             repo.eliminarMascota(seleccionada);
+            actualizarResumen(); // H4: el resumen cambia tras la baja
         }
     }
 }
